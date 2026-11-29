@@ -1,6 +1,6 @@
 # 0014. Share the calculator logic with an Expo mobile app
 
-**Status:** Proposed
+**Status:** Accepted
 **Date:** 2026-11-29
 
 ## Context

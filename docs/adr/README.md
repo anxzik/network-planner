@@ -24,7 +24,7 @@ behind both were arrived at.
 | [0011](0011-plans-snapshot-appliance-types.md) | A plan keeps its own copy of every appliance type it places | Accepted |
 | [0012](0012-updating-a-diverged-plan.md) | A plan can be offered the library's current definition | Accepted |
 | [0013](0013-propagating-a-correction.md) | A correction can be pushed to every plan carrying an old copy | Accepted |
-| [0014](0014-shared-calculator-core-and-mobile-app.md) | Share the calculator logic with an Expo mobile app | Proposed |
+| [0014](0014-shared-calculator-core-and-mobile-app.md) | Share the calculator logic with an Expo mobile app | Accepted |
 
 ## Open
 
