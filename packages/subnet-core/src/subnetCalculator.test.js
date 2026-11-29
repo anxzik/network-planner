@@ -9,7 +9,7 @@ import {
     incrementIP,
     isPrivateIP,
     parseCIDR,
-} from './subnetCalculator';
+} from './subnetCalculator.js';
 
 describe('SubnetCalculator - Basic Functions', () => {
   describe('parseCIDR', () => {
@@ -417,5 +417,36 @@ describe('SubnetCalculator - Edge Cases', () => {
 
     expect(result.mask).toBe('0.0.0.0');
     expect(result.totalHosts).toBe(4294967296); // 2^32
+  });
+});
+// Inputs typed on a phone keyboard reach these functions as raw text, so the
+// malformed shapes a person can produce must be rejected, not half-parsed.
+describe('SubnetCalculator - malformed input', () => {
+  it('rejects a prefix that is empty, signed, or has trailing text', () => {
+    expect(parseCIDR('192.168.1.0/')).toBeNull();
+    expect(parseCIDR('192.168.1.0/24abc')).toBeNull();
+    expect(parseCIDR('192.168.1.0/-0')).toBeNull();
+    expect(parseCIDR('192.168.1.0/ 24')).toBeNull();
+    expect(parseCIDR('192.168.1.0/124')).toBeNull();
+  });
+
+  it('still accepts surrounding whitespace and /0', () => {
+    expect(parseCIDR('  10.0.0.0/8 ')).toEqual({ ip: '10.0.0.0', cidr: 8 });
+    expect(parseCIDR('0.0.0.0/0')).toEqual({ ip: '0.0.0.0', cidr: 0 });
+  });
+
+  it('returns null instead of throwing for a non-integer prefix', () => {
+    expect(calculateSubnetInfo('10.0.0.1', NaN)).toBeNull();
+    expect(calculateSubnetInfo('10.0.0.1', 24.5)).toBeNull();
+  });
+
+  it('reports an error for a non-integer subnetting prefix', () => {
+    expect(calculateSubnetting('10.0.0.0/24', NaN).error).toBeDefined();
+    expect(calculateSubnetting('10.0.0.0/24', 25.5).error).toBeDefined();
+  });
+
+  it('ignores malformed entries when supernetting', () => {
+    const result = calculateSupernetting(['192.168.0.0/24', '192.168.1.0/', '192.168.1.0/24']);
+    expect(result.result).toBe('192.168.0.0/23');
   });
 });

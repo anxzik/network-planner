@@ -13,7 +13,9 @@ wiring ports between them, assigning VLANs, and calculating subnets.
 - **Renderer**: React 19 SPA built on ReactFlow, styled with TailwindCSS 4
 - **Build**: Vite 5 via Electron Forge 7
 - **Distribution**: deb, rpm, squirrel, zip
-- **Not a monorepo**: one `package.json`, no workspaces
+- **Three packages, no workspaces**: the desktop app at the root, the shared
+  calculator logic in `packages/subnet-core`, and the Expo mobile app in
+  `mobile/`, each with its own `package.json` (see ADR 0014)
 
 ## Core Principles
 
@@ -89,6 +91,8 @@ tested modules that the context calls.
 | `src/components/` | UI, grouped by feature | context, hooks, utils |
 | `src/data/` | Static device catalogue | nothing |
 | `src/main.ts`, `src/preload.ts` | Electron main/preload | Node + Electron APIs |
+| `packages/subnet-core/` | Calculator logic shared by desktop and mobile | nothing (no platform APIs) |
+| `mobile/` | Expo app for Android and iOS | `packages/subnet-core`, its own dependencies |
 
 Dependencies point downward only. `src/utils/` importing from `src/components/`
 is a defect.
@@ -103,9 +107,8 @@ npm test            # vitest run
 npm run typecheck   # tsc --noEmit
 ```
 
-These gates are not currently automated — there is no CI configuration in this
-repository. Until that changes, they run locally and the responsibility is the
-author's.
+These gates run on every pull request in `.github/workflows/ci.yml`, alongside
+`npx eslint .` and an Android + iOS bundle of `mobile/`.
 
 ## Commit Convention
 
@@ -119,9 +122,7 @@ are not rules, and should be resolved rather than guessed at:
 
 1. **Component testing** — Principle I and II describe the current strategy.
    Whether it remains the long-term position is undecided.
-2. **Continuous integration** — no CI exists. The quality gates above are
-   defined but unenforced.
-3. **`dev-stuff/`** — `ARCHITECTURE.md` and `README.md` live there rather than
+2. **`dev-stuff/`** — `ARCHITECTURE.md` and `README.md` live there rather than
    at the repository root, and predate `CONTEXT.md`. Whether they are superseded
    or moved is undecided.
 
@@ -135,4 +136,4 @@ Amendments require updating this file alongside the change that motivates them.
 Where this document and the code disagree, that is a defect in one of them —
 decide which, and fix it.
 
-**Version**: 1.0.0 | **Ratified**: 2026-09-02 | **Last Amended**: 2026-09-02
+**Version**: 1.1.0 | **Ratified**: 2026-09-02 | **Last Amended**: 2026-11-29

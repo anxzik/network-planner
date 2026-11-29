@@ -11,7 +11,7 @@ import {
     isValidIPv6,
     isValidSubnetMask,
     maskToCIDR,
-} from './ipValidation';
+} from './ipValidation.js';
 
 describe('IP Validation - IPv4', () => {
   describe('isValidIPv4', () => {
@@ -133,6 +133,12 @@ describe('IP Validation - Subnet Masks', () => {
   });
 
   describe('cidrToMask', () => {
+    it('should return null for NaN and fractional prefixes', () => {
+      expect(cidrToMask(NaN)).toBeNull();
+      expect(cidrToMask(24.5)).toBeNull();
+      expect(cidrToMask('24')).toBeNull();
+    });
+
     it('should convert CIDR notation to subnet masks', () => {
       expect(cidrToMask(24)).toBe('255.255.255.0');
       expect(cidrToMask(16)).toBe('255.255.0.0');

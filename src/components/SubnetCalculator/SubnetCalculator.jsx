@@ -1,12 +1,11 @@
 import {useCallback, useEffect, useState} from 'react';
 import {AlertCircle, Check, ChevronDown, ClipboardList, Copy, Zap} from 'lucide-react';
 import {
-    calculateSubnetInfo,
     calculateSubnetting,
     calculateSupernetting,
     calculateVLSM,
 } from '../../utils/subnetCalculator';
-import {isValidIPv4, isValidSubnetMask} from '../../utils/ipValidation';
+import {describeSubnetInfo, resolveSubnetInput} from '../../../packages/subnet-core/src/calculatorForm.js';
 import {loadData, saveData} from '../../utils/storage';
 import {useScratchpad} from '../../context/ScratchpadContext';
 
@@ -71,37 +70,13 @@ function SubnetCalculator() {
     setError(null);
     setSubnetInfo(null);
 
-    let calculatedIP = ip;
-    let calculatedMask = mask;
-
-    if (usesCIDR) {
-      if (!isValidIPv4(ip)) {
-        setError('Invalid IP address');
-        return;
-      }
-      const cidr = parseInt(cidrValue, 10);
-      if (cidr < 0 || cidr > 32) {
-        setError('CIDR must be between 0 and 32');
-        return;
-      }
-      calculatedMask = cidr;
-    } else {
-      if (!isValidIPv4(ip)) {
-        setError('Invalid IP address');
-        return;
-      }
-      if (!isValidSubnetMask(mask)) {
-        setError('Invalid subnet mask');
-        return;
-      }
+    // Validation is shared with the mobile app (packages/subnet-core).
+    const { result, error: inputError } = resolveSubnetInput({ ip, mask, usesCIDR, cidrValue });
+    if (inputError) {
+      setError(inputError);
+      return;
     }
-
-    const result = calculateSubnetInfo(calculatedIP, calculatedMask);
-    if (result) {
-      setSubnetInfo(result);
-    } else {
-      setError('Failed to calculate subnet information');
-    }
+    setSubnetInfo(result);
   }, [ip, mask, usesCIDR, cidrValue]);
 
   // Handle supernetting calculation
@@ -338,20 +313,7 @@ function SubnetCalculator() {
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                   {/* Info Item */}
-                  {[
-                    { label: 'CIDR Notation', value: subnetInfo.cidrNotation },
-                    { label: 'Subnet Mask', value: subnetInfo.mask },
-                    { label: 'Wildcard Mask', value: subnetInfo.wildcardMask },
-                    { label: 'Network Address', value: subnetInfo.networkAddress },
-                    { label: 'Broadcast Address', value: subnetInfo.broadcastAddress },
-                    { label: 'First Usable IP', value: subnetInfo.firstUsable },
-                    { label: 'Last Usable IP', value: subnetInfo.lastUsable },
-                    { label: 'Usable Hosts', value: subnetInfo.usableHosts },
-                    { label: 'Total Hosts', value: subnetInfo.totalHosts },
-                    { label: 'IP Class', value: subnetInfo.ipClass },
-                    { label: 'IP Type', value: subnetInfo.isPrivate ? 'Private (RFC 1918)' : 'Public' },
-                    { label: 'IP Range', value: subnetInfo.ipRange },
-                  ].map((item, idx) => (
+                  {describeSubnetInfo(subnetInfo).map((item, idx) => (
                     <div key={idx} className="bg-gray-50 rounded p-3">
                       <p className="text-xs text-gray-600 font-medium">{item.label}</p>
                       <div className="flex items-center justify-between gap-2 mt-1">
