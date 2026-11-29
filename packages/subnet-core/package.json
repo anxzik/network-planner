@@ -1,0 +1,14 @@
+{
+  "name": "@network-planner/subnet-core",
+  "version": "1.0.0",
+  "description": "IPv4 subnet, supernet and VLSM calculations shared by the Network Planner desktop and mobile apps",
+  "private": true,
+  "type": "module",
+  "main": "src/index.js",
+  "exports": {
+    ".": "./src/index.js"
+  },
+  "files": ["src", "!src/**/*.test.js"],
+  "sideEffects": false,
+  "license": "MIT"
+}
