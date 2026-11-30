@@ -59,8 +59,12 @@ export function Button({ title, onPress, variant = 'primary', disabled, style, a
   );
 }
 
-/** A label/value pair; tapping it copies the value. */
-export function ResultRow({ label, value, onCopy, copied }) {
+/**
+ * A label/value pair; tapping it copies the value.
+ * `stacked` puts the value on its own line, for long unbreakable strings such
+ * as a 35-character dotted binary address.
+ */
+export function ResultRow({ label, value, onCopy, copied, stacked }) {
   const t = useTheme();
   const isCopied = copied === String(value);
   return (
@@ -68,11 +72,16 @@ export function ResultRow({ label, value, onCopy, copied }) {
       accessibilityRole="button"
       accessibilityLabel={`${label}: ${value}. Tap to copy.`}
       onPress={() => onCopy(value)}
-      style={({ pressed }) => [styles.row, { borderColor: t.border, opacity: pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.row, stacked && styles.rowStacked, { borderColor: t.border, opacity: pressed ? 0.6 : 1 }]}
     >
       <Text style={[styles.rowLabel, { color: t.textMuted }]}>{label}</Text>
-      <Text selectable style={[styles.rowValue, MONO, { color: isCopied ? t.success : t.text }]}>
-        {isCopied ? 'Copied ✓' : String(value)}
+      <Text
+        selectable
+        style={[styles.rowValue, MONO, stacked && styles.rowValueStacked, { color: isCopied ? t.success : t.text }]}
+      >
+        {/* A zero-width space after each dot lets a long dotted value wrap
+            between octets. Copying uses `value`, which has none. */}
+        {isCopied ? 'Copied ✓' : stacked ? String(value).replace(/\./g, '.\u200B') : String(value)}
       </Text>
     </Pressable>
   );
@@ -128,6 +137,8 @@ const styles = StyleSheet.create({
   row: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', paddingVertical: 10, borderBottomWidth: StyleSheet.hairlineWidth, gap: 12 },
   rowLabel: { fontSize: 14, flexShrink: 0 },
   rowValue: { fontSize: 14, fontWeight: '600', flexShrink: 1, textAlign: 'right' },
+  rowStacked: { flexDirection: 'column', alignItems: 'flex-start', gap: 4 },
+  rowValueStacked: { fontSize: 13, textAlign: 'left', alignSelf: 'stretch' },
   error: { borderRadius: 8, padding: 12, marginBottom: 12 },
   segmented: { flexDirection: 'row', borderWidth: StyleSheet.hairlineWidth, borderRadius: 8, padding: 2, marginBottom: 12 },
   segment: { flex: 1, alignItems: 'center', paddingVertical: 8, borderRadius: 6 },

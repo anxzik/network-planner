@@ -4,7 +4,7 @@ import { entryToText } from '../logic/history';
 import { Button, Card, Hint } from '../components/ui';
 import { MONO, useTheme } from '../theme';
 
-const TITLES = { subnet: 'Subnet info', subnetting: 'Subnetting', supernetting: 'Supernetting', vlsm: 'VLSM' };
+const TITLES = { subnet: 'Subnet info', subnetting: 'Subnetting', supernetting: 'Supernetting', vlsm: 'VLSM', conversion: 'Conversion' };
 
 export function HistoryScreen({ history, remove, clear, copy, copied }) {
   const t = useTheme();

@@ -126,6 +126,8 @@ describe('describeSubnetInfo and summariseCalculation', () => {
     expect(summariseCalculation({
       type: 'subnetting', input: { network: '192.168.1.0/24', newCidr: 26 }, result: { numberOfSubnets: 4 },
     })).toBe('192.168.1.0/24 → 4 × /26');
+    expect(summariseCalculation({ type: 'conversion', input: {}, result: { decimal: '255.255.255.0', hex: 'FF.FF.FF.00' } }))
+      .toBe('255.255.255.0 = FF.FF.FF.00');
     expect(summariseCalculation({ type: 'other', input: {}, result: {} })).toBe('Calculation');
   });
 });

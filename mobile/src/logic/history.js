@@ -18,7 +18,7 @@ export const HISTORY_STORAGE_KEY = 'network-planner.history.v1';
  */
 export const STORED_SUBNET_LIMIT = 64;
 
-const KNOWN_TYPES = new Set(['subnet', 'subnetting', 'supernetting', 'vlsm']);
+const KNOWN_TYPES = new Set(['subnet', 'subnetting', 'supernetting', 'vlsm', 'conversion']);
 
 /**
  * Build a history entry.
@@ -108,6 +108,13 @@ export function entryToText({ type, input, result }) {
       return [
         `VLSM in ${input.network}:`,
         ...result.allocations.map(a => `${a.name}: ${a.cidrNotation} (${a.usableHosts} usable, ${a.requestedHosts} needed)`),
+      ].join('\n');
+    case 'conversion':
+      return [
+        `${input.mode === 'ipv4' ? 'IPv4 address' : `${input.width}-bit number`} (entered as ${input.base})`,
+        `Decimal ${result.decimal}`,
+        `Hex     ${result.hex}`,
+        `Binary  ${result.binary}`,
       ].join('\n');
     default:
       return '';
