@@ -166,6 +166,8 @@ export function summariseCalculation({ type, input, result }) {
       return `${result.count} subnets → ${result.result}`;
     case 'vlsm':
       return `${input.network} → ${result.allocations.length} allocations`;
+    case 'conversion':
+      return `${result.decimal} = ${result.hex}`;
     default:
       return 'Calculation';
   }

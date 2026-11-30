@@ -95,3 +95,17 @@ describe('storage size', () => {
     expect(serialiseHistory(history).length).toBeLessThan(2 * 1024 * 1024);
   });
 });
+
+describe('conversion entries', () => {
+  it('survive storage and copy as text', () => {
+    const e = createEntry({
+      type: 'conversion',
+      input: { mode: 'ipv4', base: 'decimal', text: '10.0.0.1' },
+      result: { value: 167772161, decimal: '10.0.0.1', hex: '0A.00.00.01', binary: '00001010.00000000.00000000.00000001' },
+    });
+    expect(parseStoredHistory(serialiseHistory([e]))).toEqual([e]);
+    expect(entryToText(e)).toBe(
+      'IPv4 address (entered as decimal)\nDecimal 10.0.0.1\nHex     0A.00.00.01\nBinary  00001010.00000000.00000000.00000001',
+    );
+  });
+});
