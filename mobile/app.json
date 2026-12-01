@@ -8,7 +8,15 @@
     "userInterfaceStyle": "automatic",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.anxzik.networkplanner.subnet"
+      "bundleIdentifier": "com.anxzik.networkplanner.subnet",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false,
+        "NSLocalNetworkUsageDescription": "Used to discover and communicate with devices on your local network.",
+        "NSLocationWhenInUseUsageDescription": "Used to read connected Wi-Fi network details and map network coverage.",
+        "NSCameraUsageDescription": "Used to scan QR codes and capture photos for network planning.",
+        "NSPhotoLibraryUsageDescription": "Used to import or save network floorplans and diagrams."
+      }
+    }
     },
     "android": {
       "adaptiveIcon": {
@@ -21,6 +29,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+     "eas": {
+      "projectId": "c556b010-6fab-40b0-8fe7-c4cdc891f411"
+      }
     }
   }
 }
